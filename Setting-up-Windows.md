@@ -1,5 +1,16 @@
 # Install Windows
 
+## Prerequisites
+
+### BIOS/firmware configuration
+
+ * Restore on AC Power Loss → *Power On*
+ * Bootup Num-Lock → *Off*
+ * Full Screen Logo → *Off*
+ * Virtualization (VT-x or AMD-V) → *Enabled*
+
+### Partitioning
+
 Typical usage space for a developer Windows machine after 2 years of use:
 - 50 GiB for `C:/Windows/`
 - 60 GiB for `pagefile.sys` and `hyberfil.sys` (about 2× RAM amount)
@@ -13,14 +24,12 @@ Typical usage space for a developer Windows machine after 2 years of use:
 - 30 GiB for Nintendo dev tools (with 2 SDK versions installed)
 - 10 GiB for MSYS2
 
-This is about 300 GiB in total; so 400 GiB is recommended for a Windows installation.
+This is about 300 GiB in total; so at least 400 GiB is recommended for a Windows installation.
 
 ⚠️ this assumes that the following will be small or stored elsewhere:
 - `C:/Users/` (user profiles), or at least the main user’s profile directory
 - `C:/Program Files (x86)/Steam/`
 - `C:/Program Files/Epic Games/`
-
-## Partition target disk
 
 ⚠️ make sure to use UEFI and not legacy BIOS
 
