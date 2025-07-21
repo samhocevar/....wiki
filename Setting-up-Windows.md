@@ -9,7 +9,7 @@
 
 ## Partitioning
 
-A typical Windows development machine will use 300 GiB; so at least 400 GiB is recommended (see notes about [[Windows Disk Usage]]).
+A typical Windows development machine will use more than 300 GiB; so at least 400 GiB is recommended (see notes about [[Windows Disk Usage]]).
 
 ⚠️ make sure to use UEFI and not legacy BIOS
 
