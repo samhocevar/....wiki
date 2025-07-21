@@ -44,7 +44,17 @@ Bypass Microsoft account requirement (documentation from https://www.tomshardwar
 
 # After Windows is installed
 
+## Security updates
+
 First make sure everything is up-to-date in Windows Update. May require more reboots.
+
+## Mount volumes
+
+If there are extra drives on the system, use `mountvol` to mount them to directories instead of drive letters.
+
+## Create main user with alternate profile directory
+
+(TODO)
 
 ## Configure sane behaviour
 
