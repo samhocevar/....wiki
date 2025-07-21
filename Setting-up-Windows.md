@@ -46,3 +46,5 @@ MSYS2 pacman cache cleanup:
  - remove all cached packages for uninstalled software: `paccache -k0 -u -r`
 
 Change a USB device’s friendly name to avoid confusion: https://superuser.com/a/549079/71253
+
+Remove huge files in `System Volume Information`: https://superuser.com/a/1761943/71253
