@@ -20,7 +20,7 @@ This is about 300 GiB in total; so 400 GiB is recommended for a Windows installa
 - `C:/Program Files (x86)/Steam/`
 - `C:/Program Files/Epic Games/`
 
-## Partition disk
+## Partition target disk
 
 ⚠️ make sure to use UEFI and not legacy BIOS
 
@@ -43,8 +43,6 @@ Change Visual Studio installer behaviour:
 
 ## Software installation
 
-
-
 # Misc notes
 
 ## General housekeeping
@@ -53,3 +51,5 @@ MSYS2 pacman cache cleanup:
  - install `pacman-contrib`
  - remove all cached packages except for the last version: `paccache -k1 -r`
  - remove all cached packages for uninstalled software: `paccache -k0 -u -r`
+
+Change a USB device’s friendly name to avoid confusion: https://superuser.com/a/549079/71253
