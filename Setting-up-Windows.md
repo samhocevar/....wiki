@@ -1,7 +1,5 @@
 # Install Windows
 
-## Partition disks
-
 Typical usage space for a developer Windows machine after 2 years of use:
 - 50 GiB for `C:/Windows/`
 - 60 GiB for `pagefile.sys` and `hyberfil.sys` (about 2× RAM amount)
@@ -17,10 +15,12 @@ Typical usage space for a developer Windows machine after 2 years of use:
 
 This is about 300 GiB in total; so 400 GiB is recommended for a Windows installation.
 
-⚠️ this assumes that the following are stored elsewhere:
+⚠️ this assumes that the following will be small or stored elsewhere:
 - `C:/Users/` (user profiles), or at least the main user’s profile directory
 - `C:/Program Files (x86)/Steam/`
 - `C:/Program Files/Epic Games/`
+
+## Partition disk
 
 ⚠️ make sure to use UEFI and not legacy BIOS
 
