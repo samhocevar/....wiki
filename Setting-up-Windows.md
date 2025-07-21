@@ -4,6 +4,7 @@
 
 Typical usage space for a developer Windows machine after 2 years of use:
 - 50 GiB for `C:/Windows/`
+- 60 GiB for `pagefile.sys` and `hyberfil.sys` (about 2× RAM amount)
 - 35 GiB for `C:/Program Files/`
   - including 20 GiB for Visual Studio, and 5 GiB for MS Office
 - 80 GiB for `C:/Program Files (x86)/`
@@ -14,7 +15,7 @@ Typical usage space for a developer Windows machine after 2 years of use:
 - 30 GiB for Nintendo dev tools (with 2 SDK versions installed)
 - 10 GiB for MSYS2
 
-This is about 250 GiB in total; so 300 to 400 GiB seem pretty safe for a Windows installation.
+This is about 300 GiB in total; so 400 GiB is recommended for a Windows installation.
 
 ⚠️ this assumes that the following are stored elsewhere:
 - `C:/Users/` (user profiles), or at least the main user’s profile directory
