@@ -1,1 +1,4 @@
-Welcome to the ... wiki!
+Various notes about everything.
+
+- [[Setting up Windows]]
+- [[Setting up Linux]]
