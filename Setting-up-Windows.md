@@ -23,7 +23,7 @@ From Windows:
 - download and run Media Creation Tool from <https://www.microsoft.com/fr-fr/software-download/windows11>
 - select United Kingdom English for the language (will have 24-hour clock by default, Monday as 1st week day, etc.)
 
-## Boot installer
+## Boot the installer
 
 ⚠️ make sure to disconnect network cable to avoid using a Microsoft account
 
@@ -36,13 +36,15 @@ In the standard installer:
 - Select Image
   - Choose **Windows 11 Pro**
 
-After the first reboot, open a terminal with **Shift+F10** and type `OOBE\BYPASSNRO`. This will reboot again.
-
-After the second reboot, open a terminal and type `ipconfig /release` to disable Internet.
+Bypass Microsoft account requirement (documentation from https://www.tomshardware.com/how-to/install-windows-11-without-microsoft-account):
+ - after the first reboot, open a terminal with **Shift+F10** and type `OOBE\BYPASSNRO`. This will reboot again.
+ - after the second reboot, open a terminal and type `ipconfig /release` to disable Internet.
 
 ⚠️ do not create the main Windows account yet, choose something like “admin” first
 
 # After Windows is installed
+
+First make sure everything is up-to-date in Windows Update. May require more reboots.
 
 ## Configure sane behaviour
 
