@@ -13,7 +13,7 @@ A typical Windows development machine will use more than 300 GiB; so at least 40
 
 ⚠️ make sure to use UEFI and not legacy BIOS
 
-⚠️ install Linux before Windows to avoid bootloader issues
+⚠️ install Windows before Linux to avoid bootloader issues
 
 # Install Windows
 
@@ -22,6 +22,23 @@ A typical Windows development machine will use more than 300 GiB; so at least 40
 From Windows:
 - download and run Media Creation Tool from <https://www.microsoft.com/fr-fr/software-download/windows11>
 - select United Kingdom English for the language (will have 24-hour clock by default, Monday as 1st week day, etc.)
+
+## Boot installer
+
+⚠️ make sure to disconnect network cable to avoid using a Microsoft account
+
+In the standard installer:
+- Language settings
+  - Language to install: **English (United Kingdom)**
+  - Time and currency format: **English (Ireland)** (to get the € symbol and 24-hour time format)
+- Keyboard settings
+  - Keyboard or input method: **US**
+- Select Image
+  - Choose **Windows 11 Pro**
+
+After the first reboot, open a terminal with **Shift+F10** and type `OOBE\BYPASSNRO`. This will reboot again.
+
+After the second reboot, open a terminal and type `ipconfig /release` to disable Internet.
 
 # After Windows is installed
 
