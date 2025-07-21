@@ -40,6 +40,8 @@ After the first reboot, open a terminal with **Shift+F10** and type `OOBE\BYPASS
 
 After the second reboot, open a terminal and type `ipconfig /release` to disable Internet.
 
+⚠️ do not create the main Windows account yet, choose something like “admin” first
+
 # After Windows is installed
 
 ## Configure sane behaviour
