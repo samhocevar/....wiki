@@ -1,15 +1,13 @@
-# Install Windows
+# Prerequisites
 
-## Prerequisites
-
-### BIOS/firmware configuration
+## BIOS/firmware configuration
 
  * Restore on AC Power Loss → *Power On*
  * Bootup Num-Lock → *Off*
  * Full Screen Logo → *Off*
  * Virtualization (VT-x or AMD-V) → *Enabled*
 
-### Partitioning
+## Partitioning
 
 Typical usage space for a developer Windows machine after 2 years of use:
 - 50 GiB for `C:/Windows/`
@@ -32,6 +30,8 @@ This is about 300 GiB in total; so at least 400 GiB is recommended for a Windows
 - `C:/Program Files/Epic Games/`
 
 ⚠️ make sure to use UEFI and not legacy BIOS
+
+# Install Windows
 
 ## Create installation media
 
