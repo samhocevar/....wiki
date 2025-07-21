@@ -2,24 +2,26 @@
 
 ## BIOS/firmware configuration
 
- * Restore on AC Power Loss → *Power On*
- * Bootup Num-Lock → *Off*
- * Full Screen Logo → *Off*
- * Virtualization (VT-x or AMD-V) → *Enabled*
+ * Restore on AC Power Loss → **Power On**
+ * Bootup Num-Lock → **Off** (messes with ThinkPad keyboards)
+ * Full Screen Logo → **Off**
+ * Virtualization (VT-x or AMD-V) → **Enabled**
 
 ## Partitioning
 
-See notes about [[Windows Disk Usage]].
+A typical Windows development machine will use 300 GiB; so at least 400 GiB is recommended (see notes about [[Windows Disk Usage]]).
 
 ⚠️ make sure to use UEFI and not legacy BIOS
+
+⚠️ install Linux before Windows to avoid bootloader issues
 
 # Install Windows
 
 ## Create installation media
 
 From Windows:
-- download Media Creation Tool from <https://www.microsoft.com/fr-fr/software-download/windows11>
-- select United Kingdom English for the language (will have 24-hour clock by default, Monday as 1st weekday, etc.)
+- download and run Media Creation Tool from <https://www.microsoft.com/fr-fr/software-download/windows11>
+- select United Kingdom English for the language (will have 24-hour clock by default, Monday as 1st week day, etc.)
 
 # After Windows is installed
 
