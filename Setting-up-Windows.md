@@ -44,9 +44,13 @@ Bypass Microsoft account requirement (documentation from https://www.tomshardwar
 
 # After Windows is installed
 
-## Security updates
+## Updates
 
 First make sure everything is up-to-date in Windows Update. May require more reboots.
+
+Update PowerShell help documentation:
+
+    Update-Help
 
 ## Mount volumes
 
@@ -58,16 +62,103 @@ If there are extra drives on the system, use `mountvol` to mount them to directo
 
 ## Configure sane behaviour
 
-Change Visual Studio installer behaviour:
- - documentation at <https://learn.microsoft.com/en-us/visualstudio/install/configure-policies-for-enterprise-deployments>
- - disable package cache:
-   - `reg add HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\VisualStudio\Setup /v KeepDownloadedPayloads /t REG_DWORD /d 0`
- - disable installer sounds:
-   - `reg add HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\VisualStudio\Setup /v DisableSound /t REG_DWORD /d 1`
+### Set clock to UTC
+
+    Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" RealTimeIsUniversal 1
+
+### Set dark mode
+
+    $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+    Set-ItemProperty $key AppsUseLightTheme 0
+    Set-ItemProperty $key SystemUsesLightTheme 0
+
+### Fix start menu, hidden files, etc.
+
+    $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
+    Set-ItemProperty $key DontPrettyPath 1
+    Set-ItemProperty $key Hidden 1
+    Set-ItemProperty $key HideFileExt 0
+    Set-ItemProperty $key ShowSuperHidden 1
+    Set-ItemProperty $key TaskbarAl 0
+
+### Enable developer mode and sudo
+
+    Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" AllowDevelopmentWithoutDevLicense 1
+    # 1: open new window; 2: disable input; 3: inline
+    # https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
+    Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo" Enabled 3
+
+### Disable Visual Studio package cache and installer sounds
+
+Documentation at <https://learn.microsoft.com/en-us/visualstudio/install/configure-policies-for-enterprise-deployments>
+
+    $key = "HKLM:\SOFTWARE\Policies\Microsoft\VisualStudio\Setup"
+    if (!(Test-Path "$key")) { New-Item -Force "$key" }
+    Set-ItemProperty $key KeepDownloadedPayloads 0
+    Set-ItemProperty $key DisableSound 1
 
 ## Software installation
 
+Most software can now be installed using WinGet.
+
+### Install winget
+
+    Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe
+    Add-AppxPackage -Path https://cdn.winget.microsoft.com/cache/source.msix
+    winget upgrade --all
+
+### Uninstall bloat
+
+    winget uninstall "Copilot"
+    winget uninstall "Microsoft 365 Copilot"
+    winget uninstall "Microsoft Bing"
+    winget uninstall "Microsoft News"
+    winget uninstall "Microsoft Web Experience Pack"
+
+### Install Visual Studio
+
+    winget install --scope machine Microsoft.VisualStudio.2022.Professional
+
+### Install Git
+
+    winget install --scope machine Git.MinGit
+    winget install --scope machine GitHub.GitLFS
+    winget uninstall --scope machine Git.Git
+
+### Install others (global)
+
+    winget install --scope machine Microsoft.NuGet
+    winget install --scope machine Python.Python.3.13
+
+    winget install --scope machine IDRIX.VeraCrypt
+    winget install --scope machine SamHocevar.WinCompose
+    winget install --scope machine WireGuard.WireGuard
+    winget install --scope machine Mozilla.Thunderbird
+    winget install --scope machine AntibodySoftware.WizTree
+
+### Install game stores
+
+    winget install --scope machine Valve.Steam
+    winget install --scope machine EpicGames.EpicGamesLauncher
+
+⚠️ Optionally, move the game locations to a different drive or mount point and create symlinks; for instance:
+
+    mklink /j "C:/Program Files (x86)/Steam/steamapps" "C:/Shared/games/steam"
+    mklink /j "C:/Program Files/Epix Games" "C:/Shared/games/epic"
+
+### Install others (per-user)
+
+    winget install Discord.Discord
+    winget install WhatsApp
+    winget install Telegram.TelegramDesktop
+    winget install OpenWhisperSystems.Signal
+    winget install SlackTechnlogies.Slack
+
 # Misc notes
+
+## Tweaks
+
+For USB drives, especially SSDs, that are not meant to be removed: open `devmgmt.msc` and set Removal Policy to “Better Performance”.
 
 ## General housekeeping
 
