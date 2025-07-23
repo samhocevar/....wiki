@@ -71,7 +71,8 @@ $key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock"
 Set-ItemProperty "$key" AllowDevelopmentWithoutDevLicense 1
 
 # Enable sudo
-# 📝 1: open new window; 2: disable input; 3: inline (https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/)
+# 📝 Possible values are 1: open new window; 2: disable input; 3: inline
+# Documented at https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
 $key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo"
 Set-ItemProperty "$key" Enabled 3
 
@@ -91,7 +92,7 @@ if (!(Test-Path "$key")) { New-Item -Force "$key" }
 Set-ItemProperty "$key" ShowRunAsDifferentUserInStart 1
 
 # Disable Visual Studio package cache and installer sounds
-# 📝 documentated at <https://learn.microsoft.com/en-us/visualstudio/install/configure-policies-for-enterprise-deployments>
+# 📝 Documented at https://learn.microsoft.com/en-us/visualstudio/install/configure-policies-for-enterprise-deployments
 $key = "HKLM:\SOFTWARE\Policies\Microsoft\VisualStudio\Setup"
 if (!(Test-Path "$key")) { New-Item -Force "$key" }
 Set-ItemProperty "$key" KeepDownloadedPayloads 0
@@ -104,7 +105,7 @@ Most software can now be installed using WinGet.
 
 ```powershell
 # Install WinGet and ensure the package source is sane
-# 📝 method suggested here: https://stackoverflow.com/a/78235229/111461
+# 📝 Method suggested here: https://stackoverflow.com/a/78235229/111461
 Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe
 Add-AppxPackage -Path https://cdn.winget.microsoft.com/cache/source.msix
 winget upgrade --all
@@ -156,7 +157,7 @@ winget install -e Telegram.TelegramDesktop OpenWhisperSystems.Signal
 winget install -e 9NKSQGP7F2NH # This is WhatsApp from the MS Store
 
 # Install and configure MSYS2 for all users
-# 📝 the AllUsers=true argument is for the Start Menu items and is specific to the Qt Installer they use
+# 📝 The AllUsers=true argument is for the Start Menu items and is specific to the Qt Installer they use
 # ⚠️ One day machine scope installation might work, see https://github.com/microsoft/winget-pkgs/issues/276996
 $msys = "C:/Program Files/MSYS2"
 winget install MSYS2.MSYS2 -l "$msys" --custom "AllUsers=true"
