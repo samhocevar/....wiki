@@ -91,6 +91,7 @@ Set-ItemProperty "$key\Advanced" TaskbarAl 0
 Set-ItemProperty "$key\CabinetState" FullPath 1
 
 $key = "HKCU:\Software\Policies\Microsoft\Windows\Explorer"
+if (!(Test-Path "$key")) { New-Item -Force "$key" }
 Set-ItemProperty "$key" ShowRunAsDifferentUserInStart 1
 ```
 
@@ -207,13 +208,13 @@ $msys = "C:/Program Files/MSYS2"
 winget install MSYS2.MSYS2 -l "$msys"
 
 # Share home directory between Windows and MSYS2
-& "$msys/usr/bin/sed.exe" -ie "s/^\\(db_home:\\).*/\\1 env/" "$msys/etc/nsswitch.conf"
+& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^\\(db_home:\\).*/\\1 env/' /etc/nsswitch.conf"
 
 # Enable native symlinks in all MSYS2 flavours
-& "$msys/usr/bin/sed.exe" -ie "s/^[# ]*\\(MSYS=winsymlinks:\\).*/\\1nativestrict/" (Get-Item "$msys/*.ini")
+& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS=winsymlinks:\\).*/\\1nativestrict/' /*.ini"
 
 # Inherit Windows path in all MSYS2 flavours
-& "$msys/usr/bin/sed.exe" -ie 's/^[# ]*\\(MSYS2_PATH_TYPE=\\).*/\\1inherit/' (Get-Item "$msys/*.ini")
+& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS2_PATH_TYPE=\\).*/\\1inherit/' /*.ini"
 ```
 
 # Misc notes
