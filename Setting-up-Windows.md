@@ -69,17 +69,22 @@ If there are extra drives on the system, use `mountvol` to mount them to directo
 ### Set dark mode
 
     $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
-    Set-ItemProperty $key AppsUseLightTheme 0
-    Set-ItemProperty $key SystemUsesLightTheme 0
+    Set-ItemProperty "$key" AppsUseLightTheme 0
+    Set-ItemProperty "$key" SystemUsesLightTheme 0
 
 ### Fix start menu, hidden files, etc.
 
-    $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
-    Set-ItemProperty $key DontPrettyPath 1
-    Set-ItemProperty $key Hidden 1
-    Set-ItemProperty $key HideFileExt 0
-    Set-ItemProperty $key ShowSuperHidden 1
-    Set-ItemProperty $key TaskbarAl 0
+    $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer"
+    Set-ItemProperty "${key}\Advanced" DontPrettyPath 1
+    Set-ItemProperty "${key}\Advanced" Hidden 1
+    Set-ItemProperty "${key}\Advanced" HideDrivesWithNoMedia 0
+    Set-ItemProperty "${key}\Advanced" HideFileExt 0
+    Set-ItemProperty "${key}\Advanced" ShowSuperHidden 1
+    Set-ItemProperty "${key}\Advanced" TaskbarAl 0
+    Set-ItemProperty "${key}\CabinetState" FullPath 1
+
+    $key = "HKCU:\Software\Policies\Microsoft\Windows\Explorer"
+    Set-ItemProperty "$key" ShowRunAsDifferentUserInStart 1
 
 ### Enable developer mode and sudo
 
@@ -94,8 +99,8 @@ Documentation at <https://learn.microsoft.com/en-us/visualstudio/install/configu
 
     $key = "HKLM:\SOFTWARE\Policies\Microsoft\VisualStudio\Setup"
     if (!(Test-Path "$key")) { New-Item -Force "$key" }
-    Set-ItemProperty $key KeepDownloadedPayloads 0
-    Set-ItemProperty $key DisableSound 1
+    Set-ItemProperty "$key" KeepDownloadedPayloads 0
+    Set-ItemProperty "$key" DisableSound 1
 
 ## Software installation
 
@@ -119,6 +124,14 @@ Most software can now be installed using WinGet.
 
     winget install --scope machine Microsoft.VisualStudio.2022.Professional
 
+Suggested workloads:
+- .NET desktop development
+- Desktop development with C++
+- WinUI application development
+- Mobile development with C++
+- Game development with C++
+- Linux, Mac, and embedded development with C++
+
 ### Install Git
 
     winget install --scope machine Git.MinGit
@@ -131,10 +144,13 @@ Most software can now be installed using WinGet.
     winget install --scope machine Python.Python.3.13
 
     winget install --scope machine IDRIX.VeraCrypt
-    winget install --scope machine SamHocevar.WinCompose
+    winget install --scope machine WinFsp.WinFsp
     winget install --scope machine WireGuard.WireGuard
-    winget install --scope machine Mozilla.Thunderbird
+
     winget install --scope machine AntibodySoftware.WizTree
+    winget install --scope machine Mozilla.Thunderbird
+    winget install --scope machine Mozilla.Firefox
+    winget install --scope machine SamHocevar.WinCompose
 
 ### Install game stores
 
@@ -153,6 +169,10 @@ Most software can now be installed using WinGet.
     winget install Telegram.TelegramDesktop
     winget install OpenWhisperSystems.Signal
     winget install SlackTechnlogies.Slack
+
+## MSYS2 installation
+
+    winget install MSYS2.MSYS2 -l "C:/Program Files/MSYS2"
 
 # Misc notes
 
