@@ -1,20 +1,3 @@
-# Prerequisites
-
-## BIOS/firmware configuration
-
- * Restore on AC Power Loss → **Power On**
- * Bootup Num-Lock → **Off** (messes with ThinkPad keyboards)
- * Full Screen Logo → **Off**
- * Virtualization (VT-x or AMD-V) → **Enabled**
-
-## Partitioning
-
-A typical Windows development machine will use more than 300 GiB; so at least 400 GiB is recommended (see notes about [[Windows Disk Usage]]).
-
-⚠️ make sure to use UEFI and not legacy BIOS
-
-⚠️ install Windows before Linux to avoid bootloader issues
-
 # Install Windows
 
 ## Create installation media
@@ -47,6 +30,8 @@ Bypass Microsoft account requirement (documentation from https://www.tomshardwar
 ## Mount volumes
 
 If there are extra drives on the system, use `mountvol` to mount them to directories instead of drive letters.
+
+📝 This action is permanent and stored into the registry if the drive is not disconnected.
 
 ## Create main user with alternate profile directory
 
