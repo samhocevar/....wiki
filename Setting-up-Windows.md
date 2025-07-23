@@ -44,16 +44,6 @@ Bypass Microsoft account requirement (documentation from https://www.tomshardwar
 
 # After Windows is installed
 
-## Updates
-
-First make sure everything is up-to-date in Windows Update. May require more reboots.
-
-Update PowerShell help documentation:
-
-```powershell
-Update-Help
-```
-
 ## Mount volumes
 
 If there are extra drives on the system, use `mountvol` to mount them to directories instead of drive letters.
@@ -64,23 +54,25 @@ If there are extra drives on the system, use `mountvol` to mount them to directo
 
 ## Configure sane behaviour
 
-### Set clock to UTC
-
 ```powershell
+# Set the system clock to UTC instead of local time
+# ⚠️ This is highly recommended if the same machine will also run Linux
 Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" RealTimeIsUniversal 1
-```
 
-### Set dark mode
-
-```powershell
+# Enable dark mode by default
+# ⚠️ this should be done per-user
 $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 Set-ItemProperty "$key" AppsUseLightTheme 0
 Set-ItemProperty "$key" SystemUsesLightTheme 0
-```
 
-### Fix start menu, hidden files, etc.
+# Enable developer mode
+Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" AllowDevelopmentWithoutDevLicense 1
 
-```powershell
+# Enable sudo
+# 📝 1: open new window; 2: disable input; 3: inline (https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/)
+Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo" Enabled 3
+
+# Make File Explorer more usable
 $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer"
 Set-ItemProperty "$key\Advanced" DontPrettyPath 1
 Set-ItemProperty "$key\Advanced" Hidden 1
@@ -90,25 +82,12 @@ Set-ItemProperty "$key\Advanced" ShowSuperHidden 1
 Set-ItemProperty "$key\Advanced" TaskbarAl 0
 Set-ItemProperty "$key\CabinetState" FullPath 1
 
+# Show the “run as different user” entry in start menu
 $key = "HKCU:\Software\Policies\Microsoft\Windows\Explorer"
 if (!(Test-Path "$key")) { New-Item -Force "$key" }
 Set-ItemProperty "$key" ShowRunAsDifferentUserInStart 1
-```
-
-### Enable developer mode and sudo
-
-```powershell
-Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" AllowDevelopmentWithoutDevLicense 1
-# 1: open new window; 2: disable input; 3: inline
-# https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
-Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo" Enabled 3
-```
-
-### Disable Visual Studio package cache and installer sounds
-
-Documentation at <https://learn.microsoft.com/en-us/visualstudio/install/configure-policies-for-enterprise-deployments>
-
-```powershell
+# Disable Visual Studio package cache and installer sounds
+# 📝 documentated at <https://learn.microsoft.com/en-us/visualstudio/install/configure-policies-for-enterprise-deployments>
 $key = "HKLM:\SOFTWARE\Policies\Microsoft\VisualStudio\Setup"
 if (!(Test-Path "$key")) { New-Item -Force "$key" }
 Set-ItemProperty "$key" KeepDownloadedPayloads 0
@@ -119,29 +98,82 @@ Set-ItemProperty "$key" DisableSound 1
 
 Most software can now be installed using WinGet.
 
-### Install winget
-
 ```powershell
+# Install WinGet and ensure the package source is sane
+# 📝 method suggested here: https://stackoverflow.com/a/78235229/111461
 Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe
 Add-AppxPackage -Path https://cdn.winget.microsoft.com/cache/source.msix
 winget upgrade --all
-```
 
-### Uninstall bloat
-
-```powershell
+# Uninstall some common Microsoft bloat
+# ⚠️ this should be done per-user
 winget uninstall "Copilot"
 winget uninstall "Microsoft 365 Copilot"
 winget uninstall "Microsoft Bing"
 winget uninstall "Microsoft News"
 winget uninstall "Microsoft Web Experience Pack"
+
+# Install development tools
+winget install --scope machine -e Microsoft.VisualStudio.2022.Professional
+winget install --scope machine -e vim.vim Microsoft.VisualStudioCode
+winget install --scope machine -e Microsoft.NuGet
+winget install --scope machine -e Python.Python.3.13
+winget install --scope machine -e JRSoftware.InnoSetup
+
+# Install Git
+# 📝 MinGit is a lot lighter than Git Bash, but doesn’t have Git LFS or most of the MINGW tools
+winget install --scope machine -e Git.MinGit
+winget install --scope machine -e GitHub.GitLFS --skip-dependencies
+# ⚠️ As of 23 Jul 2025, GitHub.GitLFS installs Git.Git which we do not want
+# (see https://github.com/microsoft/winget-pkgs/issues/276985)
+winget uninstall --scope machine Git.Git
+
+# Install security and privacy tools
+winget install --scope machine -e IDRIX.VeraCrypt WireGuard.WireGuard
+winget install --scope machine -e WinFsp.WinFsp
+
+# Various quality of life tools and productivity software
+winget install --scope machine -e AntibodySoftware.WizTree
+winget install --scope machine -e SamHocevar.WinCompose
+winget install --scope machine -e GIMP.GIMP.3 Inkscape.Inkscape KDE.Krita
+winget install --scope machine -e Mozilla.Thunderbird Mozilla.Firefox
+
+# Game stores
+winget install --scope machine -e Valve.Steam EpicGames.EpicGamesLauncher
+# 📝 Optionally, move the game locations to a different drive or mount point and create symlinks; for instance:
+if (0) {
+    cmd /c mklink /j "C:/Program Files (x86)/Steam/steamapps" "C:/Shared/games/steam"
+    cmd /c mklink /j "C:/Program Files/Epic Games" "C:/Shared/games/epic"
+}
+
+# Communication software
+# ⚠️ These cannot be installed system-wide, probably because they manage their own update mechanism
+winget install -e Discord.Discord SlackTechnlogies.Slack
+winget install -e Telegram.TelegramDesktop OpenWhisperSystems.Signal
+winget install -e 9NKSQGP7F2NH # This is WhatsApp from the MS Store
+
+# Install and configure MSYS2 for all users
+# 📝 the AllUsers=true argument is for the Start Menu items and is specific to the Qt Installer they use
+# ⚠️ One day machine scope installation might work, see https://github.com/microsoft/winget-pkgs/issues/276996
+$msys = "C:/Program Files/MSYS2"
+winget install MSYS2.MSYS2 -l "$msys" --custom "AllUsers=true"
+# Share home directory between Windows and MSYS2
+& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^\\(db_home:\\).*/\\1 env/' /etc/nsswitch.conf"
+# Enable native symlinks for all MSYS2 flavours
+& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS=winsymlinks:\\).*/\\1nativestrict/' /*.ini"
+# Inherit Windows path for all MSYS2 flavours
+& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS2_PATH_TYPE=\\).*/\\1inherit/' /*.ini"
 ```
 
-### Install Visual Studio
+# Misc notes
+
+Update PowerShell documentation:
 
 ```powershell
-winget install --scope machine -e Microsoft.VisualStudio.2022.Professional
+Update-Help
 ```
+
+## Visual Studio
 
 Suggested workloads:
 - .NET desktop development
@@ -150,74 +182,6 @@ Suggested workloads:
 - Mobile development with C++
 - Game development with C++
 - Linux, Mac, and embedded development with C++
-
-### Install Git
-
-```powershell
-winget install --scope machine -e Git.MinGit
-winget install --scope machine -e GitHub.GitLFS --skip-dependencies
-winget uninstall --scope machine Git.Git
-```
-
-### Install others (global)
-
-```powershell
-winget install --scope machine -e vim.vim Microsoft.VisualStudioCode
-winget install --scope machine -e Microsoft.NuGet
-winget install --scope machine -e Python.Python.3.13
-winget install --scope machine -e JRSoftware.InnoSetup
-
-winget install --scope machine -e IDRIX.VeraCrypt
-winget install --scope machine -e WinFsp.WinFsp
-winget install --scope machine -e WireGuard.WireGuard
-
-winget install --scope machine -e AntibodySoftware.WizTree
-winget install --scope machine -e GIMP.GIMP.3 Inkscape.Inkscape KDE.Krita
-winget install --scope machine -e Mozilla.Thunderbird Mozilla.Firefox
-winget install --scope machine -e SamHocevar.WinCompose
-```
-
-### Install game stores
-
-```powershell
-winget install --scope machine -e Valve.Steam
-winget install --scope machine -e EpicGames.EpicGamesLauncher
-```
-
-⚠️ Optionally, move the game locations to a different drive or mount point and create symlinks; for instance:
-
-```powershell
-cmd /c mklink /j "C:/Program Files (x86)/Steam/steamapps" "C:/Shared/games/steam"
-cmd /c mklink /j "C:/Program Files/Epic Games" "C:/Shared/games/epic"
-```
-
-### Install others (per-user)
-
-```powershell
-winget install Discord.Discord
-winget install WhatsApp
-winget install Telegram.TelegramDesktop
-winget install OpenWhisperSystems.Signal
-winget install SlackTechnlogies.Slack
-```
-
-## MSYS2 installation
-
-```powershell
-$msys = "C:/Program Files/MSYS2"
-winget install MSYS2.MSYS2 -l "$msys"
-
-# Share home directory between Windows and MSYS2
-& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^\\(db_home:\\).*/\\1 env/' /etc/nsswitch.conf"
-
-# Enable native symlinks in all MSYS2 flavours
-& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS=winsymlinks:\\).*/\\1nativestrict/' /*.ini"
-
-# Inherit Windows path in all MSYS2 flavours
-& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS2_PATH_TYPE=\\).*/\\1inherit/' /*.ini"
-```
-
-# Misc notes
 
 ## Tweaks
 
