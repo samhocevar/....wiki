@@ -57,7 +57,8 @@ If there are extra drives on the system, use `mountvol` to mount them to directo
 ```powershell
 # Set the system clock to UTC instead of local time
 # ⚠️ This is highly recommended if the same machine will also run Linux
-Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" RealTimeIsUniversal 1
+$key = "HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation"
+Set-ItemProperty "$key" RealTimeIsUniversal 1
 
 # Enable dark mode by default
 # ⚠️ this should be done per-user
@@ -66,11 +67,13 @@ Set-ItemProperty "$key" AppsUseLightTheme 0
 Set-ItemProperty "$key" SystemUsesLightTheme 0
 
 # Enable developer mode
-Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" AllowDevelopmentWithoutDevLicense 1
+$key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock"
+Set-ItemProperty "$key" AllowDevelopmentWithoutDevLicense 1
 
 # Enable sudo
 # 📝 1: open new window; 2: disable input; 3: inline (https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/)
-Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo" Enabled 3
+$key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo"
+Set-ItemProperty "$key" Enabled 3
 
 # Make File Explorer more usable
 $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer"
@@ -86,6 +89,7 @@ Set-ItemProperty "$key\CabinetState" FullPath 1
 $key = "HKCU:\Software\Policies\Microsoft\Windows\Explorer"
 if (!(Test-Path "$key")) { New-Item -Force "$key" }
 Set-ItemProperty "$key" ShowRunAsDifferentUserInStart 1
+
 # Disable Visual Studio package cache and installer sounds
 # 📝 documentated at <https://learn.microsoft.com/en-us/visualstudio/install/configure-policies-for-enterprise-deployments>
 $key = "HKLM:\SOFTWARE\Policies\Microsoft\VisualStudio\Setup"
@@ -113,12 +117,11 @@ winget uninstall "Microsoft Bing"
 winget uninstall "Microsoft News"
 winget uninstall "Microsoft Web Experience Pack"
 
-# Install development tools
+# Install development tools and languages
 winget install --scope machine -e Microsoft.VisualStudio.2022.Professional
 winget install --scope machine -e vim.vim Microsoft.VisualStudioCode
-winget install --scope machine -e Microsoft.NuGet
 winget install --scope machine -e Python.Python.3.13
-winget install --scope machine -e JRSoftware.InnoSetup
+winget install --scope machine -e Microsoft.NuGet JRSoftware.InnoSetup
 
 # Install Git
 # 📝 MinGit is a lot lighter than Git Bash, but doesn’t have Git LFS or most of the MINGW tools
