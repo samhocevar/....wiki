@@ -50,7 +50,9 @@ First make sure everything is up-to-date in Windows Update. May require more reb
 
 Update PowerShell help documentation:
 
-    Update-Help
+```powershell
+Update-Help
+```
 
 ## Mount volumes
 
@@ -64,43 +66,53 @@ If there are extra drives on the system, use `mountvol` to mount them to directo
 
 ### Set clock to UTC
 
-    Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" RealTimeIsUniversal 1
+```powershell
+Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" RealTimeIsUniversal 1
+```
 
 ### Set dark mode
 
-    $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
-    Set-ItemProperty "$key" AppsUseLightTheme 0
-    Set-ItemProperty "$key" SystemUsesLightTheme 0
+```powershell
+$key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+Set-ItemProperty "$key" AppsUseLightTheme 0
+Set-ItemProperty "$key" SystemUsesLightTheme 0
+```
 
 ### Fix start menu, hidden files, etc.
 
-    $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer"
-    Set-ItemProperty "${key}\Advanced" DontPrettyPath 1
-    Set-ItemProperty "${key}\Advanced" Hidden 1
-    Set-ItemProperty "${key}\Advanced" HideDrivesWithNoMedia 0
-    Set-ItemProperty "${key}\Advanced" HideFileExt 0
-    Set-ItemProperty "${key}\Advanced" ShowSuperHidden 1
-    Set-ItemProperty "${key}\Advanced" TaskbarAl 0
-    Set-ItemProperty "${key}\CabinetState" FullPath 1
+```powershell
+$key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer"
+Set-ItemProperty "$key\Advanced" DontPrettyPath 1
+Set-ItemProperty "$key\Advanced" Hidden 1
+Set-ItemProperty "$key\Advanced" HideDrivesWithNoMedia 0
+Set-ItemProperty "$key\Advanced" HideFileExt 0
+Set-ItemProperty "$key\Advanced" ShowSuperHidden 1
+Set-ItemProperty "$key\Advanced" TaskbarAl 0
+Set-ItemProperty "$key\CabinetState" FullPath 1
 
-    $key = "HKCU:\Software\Policies\Microsoft\Windows\Explorer"
-    Set-ItemProperty "$key" ShowRunAsDifferentUserInStart 1
+$key = "HKCU:\Software\Policies\Microsoft\Windows\Explorer"
+Set-ItemProperty "$key" ShowRunAsDifferentUserInStart 1
+```
 
 ### Enable developer mode and sudo
 
-    Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" AllowDevelopmentWithoutDevLicense 1
-    # 1: open new window; 2: disable input; 3: inline
-    # https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
-    Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo" Enabled 3
+```powershell
+Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" AllowDevelopmentWithoutDevLicense 1
+# 1: open new window; 2: disable input; 3: inline
+# https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
+Set-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo" Enabled 3
+```
 
 ### Disable Visual Studio package cache and installer sounds
 
 Documentation at <https://learn.microsoft.com/en-us/visualstudio/install/configure-policies-for-enterprise-deployments>
 
-    $key = "HKLM:\SOFTWARE\Policies\Microsoft\VisualStudio\Setup"
-    if (!(Test-Path "$key")) { New-Item -Force "$key" }
-    Set-ItemProperty "$key" KeepDownloadedPayloads 0
-    Set-ItemProperty "$key" DisableSound 1
+```powershell
+$key = "HKLM:\SOFTWARE\Policies\Microsoft\VisualStudio\Setup"
+if (!(Test-Path "$key")) { New-Item -Force "$key" }
+Set-ItemProperty "$key" KeepDownloadedPayloads 0
+Set-ItemProperty "$key" DisableSound 1
+```
 
 ## Software installation
 
@@ -108,21 +120,27 @@ Most software can now be installed using WinGet.
 
 ### Install winget
 
-    Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe
-    Add-AppxPackage -Path https://cdn.winget.microsoft.com/cache/source.msix
-    winget upgrade --all
+```powershell
+Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe
+Add-AppxPackage -Path https://cdn.winget.microsoft.com/cache/source.msix
+winget upgrade --all
+```
 
 ### Uninstall bloat
 
-    winget uninstall "Copilot"
-    winget uninstall "Microsoft 365 Copilot"
-    winget uninstall "Microsoft Bing"
-    winget uninstall "Microsoft News"
-    winget uninstall "Microsoft Web Experience Pack"
+```powershell
+winget uninstall "Copilot"
+winget uninstall "Microsoft 365 Copilot"
+winget uninstall "Microsoft Bing"
+winget uninstall "Microsoft News"
+winget uninstall "Microsoft Web Experience Pack"
+```
 
 ### Install Visual Studio
 
-    winget install --scope machine Microsoft.VisualStudio.2022.Professional
+```powershell
+winget install --scope machine -e Microsoft.VisualStudio.2022.Professional
+```
 
 Suggested workloads:
 - .NET desktop development
@@ -134,45 +152,69 @@ Suggested workloads:
 
 ### Install Git
 
-    winget install --scope machine Git.MinGit
-    winget install --scope machine GitHub.GitLFS
-    winget uninstall --scope machine Git.Git
+```powershell
+winget install --scope machine -e Git.MinGit
+winget install --scope machine -e GitHub.GitLFS --skip-dependencies
+winget uninstall --scope machine Git.Git
+```
 
 ### Install others (global)
 
-    winget install --scope machine Microsoft.NuGet
-    winget install --scope machine Python.Python.3.13
+```powershell
+winget install --scope machine -e vim.vim Microsoft.VisualStudioCode
+winget install --scope machine -e Microsoft.NuGet
+winget install --scope machine -e Python.Python.3.13
+winget install --scope machine -e JRSoftware.InnoSetup
 
-    winget install --scope machine IDRIX.VeraCrypt
-    winget install --scope machine WinFsp.WinFsp
-    winget install --scope machine WireGuard.WireGuard
+winget install --scope machine -e IDRIX.VeraCrypt
+winget install --scope machine -e WinFsp.WinFsp
+winget install --scope machine -e WireGuard.WireGuard
 
-    winget install --scope machine AntibodySoftware.WizTree
-    winget install --scope machine Mozilla.Thunderbird
-    winget install --scope machine Mozilla.Firefox
-    winget install --scope machine SamHocevar.WinCompose
+winget install --scope machine -e AntibodySoftware.WizTree
+winget install --scope machine -e GIMP.GIMP.3 Inkscape.Inkscape KDE.Krita
+winget install --scope machine -e Mozilla.Thunderbird Mozilla.Firefox
+winget install --scope machine -e SamHocevar.WinCompose
+```
 
 ### Install game stores
 
-    winget install --scope machine Valve.Steam
-    winget install --scope machine EpicGames.EpicGamesLauncher
+```powershell
+winget install --scope machine -e Valve.Steam
+winget install --scope machine -e EpicGames.EpicGamesLauncher
+```
 
 ⚠️ Optionally, move the game locations to a different drive or mount point and create symlinks; for instance:
 
-    mklink /j "C:/Program Files (x86)/Steam/steamapps" "C:/Shared/games/steam"
-    mklink /j "C:/Program Files/Epix Games" "C:/Shared/games/epic"
+```powershell
+cmd /c mklink /j "C:/Program Files (x86)/Steam/steamapps" "C:/Shared/games/steam"
+cmd /c mklink /j "C:/Program Files/Epic Games" "C:/Shared/games/epic"
+```
 
 ### Install others (per-user)
 
-    winget install Discord.Discord
-    winget install WhatsApp
-    winget install Telegram.TelegramDesktop
-    winget install OpenWhisperSystems.Signal
-    winget install SlackTechnlogies.Slack
+```powershell
+winget install Discord.Discord
+winget install WhatsApp
+winget install Telegram.TelegramDesktop
+winget install OpenWhisperSystems.Signal
+winget install SlackTechnlogies.Slack
+```
 
 ## MSYS2 installation
 
-    winget install MSYS2.MSYS2 -l "C:/Program Files/MSYS2"
+```powershell
+$msys = "C:/Program Files/MSYS2"
+winget install MSYS2.MSYS2 -l "$msys"
+
+# Share home directory between Windows and MSYS2
+& "$msys/usr/bin/sed.exe" -ie "s/^\\(db_home:\\).*/\\1 env/" "$msys/etc/nsswitch.conf"
+
+# Enable native symlinks in all MSYS2 flavours
+& "$msys/usr/bin/sed.exe" -ie "s/^[# ]*\\(MSYS=winsymlinks:\\).*/\\1nativestrict/" (Get-Item "$msys/*.ini")
+
+# Inherit Windows path in all MSYS2 flavours
+& "$msys/usr/bin/sed.exe" -ie 's/^[# ]*\\(MSYS2_PATH_TYPE=\\).*/\\1inherit/' (Get-Item "$msys/*.ini")
+```
 
 # Misc notes
 
