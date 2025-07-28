@@ -82,6 +82,21 @@ $key = "HKLM:\SOFTWARE\Policies\Microsoft\VisualStudio\Setup"
 if (!(Test-Path "$key")) { New-Item -Force "$key" }
 Set-ItemProperty "$key" KeepDownloadedPayloads 0
 Set-ItemProperty "$key" DisableSound 1
+
+# Disable UAC sound, it gets incredibly annoying
+$key = "HKCU:\AppEvents\Schemes\Apps\.Default\WindowsUAC\.Current"
+Set-ItemProperty "$key" "(Default)" ""
+```
+
+Optional but probably a good thing
+
+```powershell
+# Update PowerShell documentation
+Update-Help
+
+# Disable SearchIndexer.exe
+sc config WSearch start= disabled
+sc stop WSearch
 ```
 
 ## Software installation
@@ -106,29 +121,32 @@ winget uninstall "Microsoft Web Experience Pack"
 # Install development tools and languages
 winget install --scope machine -e Microsoft.VisualStudio.2022.Professional
 winget install --scope machine -e vim.vim Microsoft.VisualStudioCode
-winget install --scope machine -e Python.Python.3.13
+winget install --scope machine -e Python.Python.3.13 GoLang.Go zig.zig
 winget install --scope machine -e Microsoft.NuGet JRSoftware.InnoSetup
+winget install --scope machine -e Microsoft.Sysinternals.Suite 7zip.7zip
 
 # Install Git
 # 📝 MinGit is a lot lighter than Git Bash, but doesn’t have Git LFS or most of the MINGW tools
-winget install --scope machine -e Git.MinGit
+winget install --scope machine -e Git.MinGit GitTools.GitVersion
 winget install --scope machine -e GitHub.GitLFS --skip-dependencies
 # ⚠️ As of 23 Jul 2025, GitHub.GitLFS installs Git.Git which we do not want
 # (see https://github.com/microsoft/winget-pkgs/issues/276985)
 winget uninstall --scope machine Git.Git
 
 # Install security and privacy tools
-winget install --scope machine -e IDRIX.VeraCrypt WireGuard.WireGuard
+winget install --scope machine -e IDRIX.VeraCrypt WireGuard.WireGuard WiresharkFoundation.Wireshark
 winget install --scope machine -e WinFsp.WinFsp
 
 # Various quality of life tools and productivity software
 winget install --scope machine -e AntibodySoftware.WizTree
 winget install --scope machine -e SamHocevar.WinCompose
 winget install --scope machine -e GIMP.GIMP.3 Inkscape.Inkscape KDE.Krita
-winget install --scope machine -e Mozilla.Thunderbird Mozilla.Firefox
+winget install --scope machine -e BlenderFoundation.Blender Tiled.Tiled
+winget install --scope machine -e Mozilla.Thunderbird Mozilla.Firefox Google.Chrome
+winget install --scope machine -e VideoLAN.VLC OBSProject.OBSStudio
 
 # Game stores
-winget install --scope machine -e Valve.Steam EpicGames.EpicGamesLauncher
+winget install --scope machine -e Valve.Steam EpicGames.EpicGamesLauncher Itchio.Itch
 # 📝 Optionally, move the game locations to a different drive or mount point and create symlinks; for instance:
 if (0) {
     cmd /c mklink /j "C:/Program Files (x86)/Steam/steamapps" "C:/Shared/games/steam"
@@ -137,7 +155,7 @@ if (0) {
 
 # Communication software
 # ⚠️ These cannot be installed system-wide, probably because they manage their own update mechanism
-winget install -e Discord.Discord SlackTechnlogies.Slack
+winget install -e Discord.Discord SlackTechnologies.Slack
 winget install -e Telegram.TelegramDesktop OpenWhisperSystems.Signal
 winget install -e 9NKSQGP7F2NH # This is WhatsApp from the MS Store
 
@@ -154,12 +172,26 @@ winget install MSYS2.MSYS2 -l "$msys" --custom "AllUsers=true"
 & "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS2_PATH_TYPE=\\).*/\\1inherit/' /*.ini"
 ```
 
-# Misc notes
-
-Update PowerShell documentation:
+## Install WSL
 
 ```powershell
-Update-Help
+# Enable Hyper-V features, including PowerShell extensions
+# 📝 Documented at https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All -NoRestart
+⚠️ A reboot is required
+```
+
+```powershell
+# Create a shared drive
+New-VHD -Path ext4.vhdx -SizeBytes 10G -Fixed
+
+# ⚠️ Cannot really attach the drive, because WSL2 misses many features
+# Instead, create a junction to e.g.
+# C:/Users/sam/AppData/Local/Packages/TheDebianProject.DebianGNULinux_76v4gfsz19hv4/LocalState
+
+wsl --install Debian
+wsl sudo apt install zsh ssh vim bc unzip zip 7zip dos2unix
+wsl sudo apt install make automake autoconf libtool pkg-config patch diffutils
 ```
 
 ## Visual Studio
