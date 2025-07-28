@@ -95,8 +95,9 @@ Optional but probably a good thing
 Update-Help
 
 # Disable SearchIndexer.exe
-sc config WSearch start= disabled
-sc stop WSearch
+# Call sc.exe instead of sc which is a PowerShell builtin
+sc.exe config WSearch start= disabled
+sc.exe stop WSearch
 ```
 
 ## Software installation
@@ -149,8 +150,8 @@ winget install --scope machine -e VideoLAN.VLC OBSProject.OBSStudio
 winget install --scope machine -e Valve.Steam EpicGames.EpicGamesLauncher Itchio.Itch
 # 📝 Optionally, move the game locations to a different drive or mount point and create symlinks; for instance:
 if (0) {
-    cmd /c mklink /j "C:/Program Files (x86)/Steam/steamapps" "C:/Shared/games/steam"
-    cmd /c mklink /j "C:/Program Files/Epic Games" "C:/Shared/games/epic"
+    cmd /c mklink /j "${env:ProgramFiles(x86)}/Steam/steamapps" "C:/Shared/games/steam"
+    cmd /c mklink /j "${env:ProgramFiles}/Epic Games" "C:/Shared/games/epic"
 }
 
 # Communication software
@@ -162,7 +163,7 @@ winget install -e 9NKSQGP7F2NH # This is WhatsApp from the MS Store
 # Install and configure MSYS2 for all users
 # 📝 The AllUsers=true argument is for the Start Menu items and is specific to the Qt Installer they use
 # ⚠️ One day machine scope installation might work, see https://github.com/microsoft/winget-pkgs/issues/276996
-$msys = "C:/Program Files/MSYS2"
+$msys = "${env:ProgramFiles}/MSYS2"
 winget install MSYS2.MSYS2 -l "$msys" --custom "AllUsers=true"
 # Share home directory between Windows and MSYS2
 & "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^\\(db_home:\\).*/\\1 env/' /etc/nsswitch.conf"
@@ -187,7 +188,7 @@ New-VHD -Path ext4.vhdx -SizeBytes 10G -Fixed
 
 # ⚠️ Cannot really attach the drive, because WSL2 misses many features
 # Instead, create a junction to e.g.
-# C:/Users/sam/AppData/Local/Packages/TheDebianProject.DebianGNULinux_76v4gfsz19hv4/LocalState
+# ${env:LOCALAPPDATA}/Packages/TheDebianProject.DebianGNULinux_76v4gfsz19hv4/LocalState
 
 wsl --install Debian
 wsl sudo apt install zsh ssh vim bc unzip zip 7zip dos2unix
@@ -203,6 +204,21 @@ Suggested workloads:
 - Mobile development with C++
 - Game development with C++
 - Linux, Mac, and embedded development with C++
+
+## Windows Terminal
+
+Open `${env:LOCALAPPDATA}/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json` and add the following section:
+
+```json
+{
+    "commandline": "%ProgramFiles%/MSYS2/msys2_shell.cmd -defterm -here -no-start -ucrt64",
+    "guid": "{31cb0223-1770-4bd5-9b91-5641dd78fdad}",
+    "hidden": false,
+    "icon": "%ProgramFiles%/MSYS2/ucrt64.ico",
+    "name": "MSYS2 (UCRT64)",
+    "startingDirectory": "%USERPROFILE%"
+}
+```
 
 ## Tweaks
 
