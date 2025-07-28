@@ -123,7 +123,7 @@ winget uninstall "Microsoft Web Experience Pack"
 winget install --scope machine -e Microsoft.VisualStudio.2022.Professional
 winget install --scope machine -e vim.vim Microsoft.VisualStudioCode
 winget install --scope machine -e Python.Python.3.13 GoLang.Go zig.zig
-winget install --scope machine -e Microsoft.NuGet JRSoftware.InnoSetup
+winget install --scope machine -e Microsoft.NuGet JRSoftware.InnoSetup oleg-shilo.mkshim
 winget install --scope machine -e Microsoft.Sysinternals.Suite 7zip.7zip
 
 # Install Git
@@ -164,13 +164,33 @@ winget install -e 9NKSQGP7F2NH # This is WhatsApp from the MS Store
 # 📝 The AllUsers=true argument is for the Start Menu items and is specific to the Qt Installer they use
 # ⚠️ One day machine scope installation might work, see https://github.com/microsoft/winget-pkgs/issues/276996
 $msys = "${env:ProgramFiles}/MSYS2"
-winget install MSYS2.MSYS2 -l "$msys" --custom "AllUsers=true"
+winget install --scope machine -e MSYS2.MSYS2 -l "$msys"
+```
+
+# Configure installed software
+
+```powershell
+$msys = "${env:ProgramFiles}/MSYS2"
+
 # Share home directory between Windows and MSYS2
-& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^\\(db_home:\\).*/\\1 env/' /etc/nsswitch.conf"
+& "$msys/usr/bin/sh.exe" -c "/usr/bin/sed -i -e 's/^\\(db_home:\\).*/\\1 env/' /etc/nsswitch.conf"
 # Enable native symlinks for all MSYS2 flavours
-& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS=winsymlinks:\\).*/\\1nativestrict/' /*.ini"
+& "$msys/usr/bin/sh.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS=winsymlinks:\\).*/\\1nativestrict/' /*.ini"
 # Inherit Windows path for all MSYS2 flavours
-& "$msys/usr/bin/bash.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS2_PATH_TYPE=\\).*/\\1inherit/' /*.ini"
+& "$msys/usr/bin/sh.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS2_PATH_TYPE=\\).*/\\1inherit/' /*.ini"
+
+# Emulate sticky bit on /tmp in MSYS2
+icacls "$msys/tmp" /reset /T /C
+icacls "$msys/tmp" /inheritance:d
+icacls "$msys/tmp" /grant "Users:(OI)(CI)(M)" /T /C
+
+# Add shims for Vim executables
+# 📝 Vim installation path varies with the version so we try to retrieve it in the registry
+# 📝 We hope that one day WinGet supports shims (see https://github.com/microsoft/winget-cli/issues/361)
+$vimroot = $(Split-Path (Get-ItemPropertyValue HKLM:\SOFTWARE\Vim\Gvim "path"))
+mkshim "${env:ProgramFiles}/WinGet/Links/vi.exe" "${vimroot}/vim.exe"
+mkshim "${env:ProgramFiles}/WinGet/Links/vim.exe" "${vimroot}/vim.exe"
+mkshim "${env:ProgramFiles}/WinGet/Links/gvim.exe" "${vimroot}/gvim.exe"
 ```
 
 ## Install WSL
@@ -179,8 +199,9 @@ winget install MSYS2.MSYS2 -l "$msys" --custom "AllUsers=true"
 # Enable Hyper-V features, including PowerShell extensions
 # 📝 Documented at https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v
 Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All -NoRestart
-⚠️ A reboot is required
 ```
+
+⚠️ A reboot is required
 
 ```powershell
 # Create a shared drive
