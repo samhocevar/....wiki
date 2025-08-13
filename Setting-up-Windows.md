@@ -147,7 +147,8 @@ winget install --scope machine -e Mozilla.Thunderbird Mozilla.Firefox Google.Chr
 winget install --scope machine -e VideoLAN.VLC OBSProject.OBSStudio
 
 # Game stores
-winget install --scope machine -e Valve.Steam EpicGames.EpicGamesLauncher Itchio.Itch
+winget install --scope machine -e Valve.Steam EpicGames.EpicGamesLauncher
+winget install --scope user Itchio.Itch
 # 📝 Optionally, move the game locations to a different drive or mount point and create symlinks; for instance:
 if (0) {
     cmd /c mklink /j "${env:ProgramFiles(x86)}/Steam/steamapps" "C:/Shared/games/steam"
