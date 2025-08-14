@@ -176,9 +176,9 @@ $msys = "${env:ProgramFiles}/MSYS2"
 # Share home directory between Windows and MSYS2
 & "$msys/usr/bin/sh.exe" -c "/usr/bin/sed -i -e 's/^\\(db_home:\\).*/\\1 env/' /etc/nsswitch.conf"
 # Enable native symlinks for all MSYS2 flavours
-& "$msys/usr/bin/sh.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS=winsymlinks:\\).*/\\1nativestrict/' /*.ini"
+& "$msys/usr/bin/sh.exe" -c "/usr/bin/sed -i -e 's/^[#rem ]*\\(\\(set \\)\\?MSYS=winsymlinks:\\).*/\\1nativestrict/' /*.{ini,cmd}"
 # Inherit Windows path for all MSYS2 flavours
-& "$msys/usr/bin/sh.exe" -c "/usr/bin/sed -i -e 's/^[# ]*\\(MSYS2_PATH_TYPE=\\).*/\\1inherit/' /*.ini"
+& "$msys/usr/bin/sh.exe" -c "/usr/bin/sed -i -e 's/^[#rem ]*\\(\\(set \\)\\?MSYS2_PATH_TYPE=\\).*/\\1inherit/' /*.{ini,cmd}"
 
 # Emulate sticky bit on /tmp in MSYS2
 icacls "$msys/tmp" /reset /T /C
