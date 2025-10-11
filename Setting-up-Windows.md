@@ -124,7 +124,7 @@ winget install --scope machine -e Microsoft.VisualStudio.2022.Professional
 winget install --scope machine -e vim.vim Microsoft.VisualStudioCode
 winget install --scope machine -e Python.Python.3.13 GoLang.Go zig.zig
 winget install --scope machine -e Microsoft.NuGet JRSoftware.InnoSetup oleg-shilo.mkshim
-winget install --scope machine -e Microsoft.Sysinternals.Suite 7zip.7zip
+winget install --scope machine -e Microsoft.Sysinternals.Suite Microsoft.Sysinternals.ProcessMonitor
 
 # Install Git
 # 📝 MinGit is a lot lighter than Git Bash, but doesn’t have Git LFS or most of the MINGW tools
@@ -139,7 +139,7 @@ winget install --scope machine -e IDRIX.VeraCrypt WireGuard.WireGuard WiresharkF
 winget install --scope machine -e WinFsp.WinFsp
 
 # Various quality of life tools and productivity software
-winget install --scope machine -e AntibodySoftware.WizTree
+winget install --scope machine -e AntibodySoftware.WizTree 7zip.7zip
 winget install --scope machine -e SamHocevar.WinCompose
 winget install --scope machine -e GIMP.GIMP.3 Inkscape.Inkscape KDE.Krita
 winget install --scope machine -e BlenderFoundation.Blender Tiled.Tiled
@@ -147,7 +147,7 @@ winget install --scope machine -e Mozilla.Thunderbird Mozilla.Firefox Google.Chr
 winget install --scope machine -e VideoLAN.VLC OBSProject.OBSStudio
 
 # Game stores
-winget install --scope machine -e Valve.Steam EpicGames.EpicGamesLauncher
+winget install --scope machine -e Valve.Steam EpicGames.EpicGamesLauncher GOG.Galaxy
 winget install --scope user Itchio.Itch
 # 📝 Optionally, move the game locations to a different drive or mount point and create symlinks; for instance:
 if (0) {
@@ -157,7 +157,7 @@ if (0) {
 
 # Communication software
 # ⚠️ These cannot be installed system-wide, probably because they manage their own update mechanism
-winget install -e Discord.Discord SlackTechnologies.Slack
+winget install -e Discord.Discord SlackTechnologies.Slack Element.Element
 winget install -e Telegram.TelegramDesktop OpenWhisperSystems.Signal
 winget install -e 9NKSQGP7F2NH # This is WhatsApp from the MS Store
 
@@ -217,6 +217,12 @@ wsl sudo apt install zsh ssh vim bc unzip zip 7zip dos2unix
 wsl sudo apt install make automake autoconf libtool pkg-config patch diffutils
 ```
 
+## Install MSYS2 software
+
+```bash
+sudo -E pacman -S zsh bc
+```
+
 ## Visual Studio
 
 Suggested workloads:
@@ -240,6 +246,14 @@ Open `${env:LOCALAPPDATA}/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/Local
     "name": "MSYS2 (UCRT64)",
     "startingDirectory": "%USERPROFILE%"
 }
+```
+
+## OpenSSH server
+
+```powershell
+Add-WindowsCapability -Online -Name OpenSSH.Server
+Set-Service sshd -StartupType Automatic
+Start-Service sshd
 ```
 
 ## Tweaks
