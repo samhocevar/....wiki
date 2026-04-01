@@ -61,6 +61,11 @@ Set-ItemProperty "$key" AllowDevelopmentWithoutDevLicense 1
 $key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo"
 Set-ItemProperty "$key" Enabled 3
 
+# Disable “Autocorrect misspelt words”, but do highlight them
+$key = "HKCU:\Software\Microsoft\TabletTip\1.7"
+Set-ItemProperty "$key" EnableAutocorrection 0
+Set-ItemProperty "$key" EnableSpellchecking 1
+
 # Make File Explorer more usable
 $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer"
 Set-ItemProperty "$key\Advanced" DontPrettyPath 1
@@ -119,10 +124,13 @@ winget uninstall "Microsoft Bing"
 winget uninstall "Microsoft News"
 winget uninstall "Microsoft Web Experience Pack"
 
+# Install invaluable software
+winget install --scope machine -e HermannSchinagl.LinkShellExtension
+
 # Install development tools and languages
 winget install --scope machine -e Microsoft.VisualStudio.2022.Professional
 winget install --scope machine -e vim.vim Microsoft.VisualStudioCode
-winget install --scope machine -e Python.Python.3.13 GoLang.Go zig.zig
+winget install --scope machine -e Python.Python.3.13 GoLang.Go zig.zig Oracle.JavaRuntimeEnvironment
 winget install --scope machine -e Microsoft.NuGet JRSoftware.InnoSetup oleg-shilo.mkshim
 winget install --scope machine -e Microsoft.Sysinternals.Suite Microsoft.Sysinternals.ProcessMonitor
 
@@ -139,12 +147,12 @@ winget install --scope machine -e IDRIX.VeraCrypt WireGuard.WireGuard WiresharkF
 winget install --scope machine -e WinFsp.WinFsp
 
 # Various quality of life tools and productivity software
-winget install --scope machine -e AntibodySoftware.WizTree 7zip.7zip
-winget install --scope machine -e SamHocevar.WinCompose
+winget install --scope machine -e AntibodySoftware.WizTree 7zip.7zip SQLite.SQLite
+winget install --scope machine -e SamHocevar.WinCompose TheDocumentFoundation.LibreOffice
 winget install --scope machine -e GIMP.GIMP.3 Inkscape.Inkscape KDE.Krita
 winget install --scope machine -e BlenderFoundation.Blender Tiled.Tiled
 winget install --scope machine -e Mozilla.Thunderbird Mozilla.Firefox Google.Chrome
-winget install --scope machine -e VideoLAN.VLC OBSProject.OBSStudio
+winget install --scope machine -e VideoLAN.VLC OBSProject.OBSStudio Gyan.FFmpeg
 
 # Game stores
 winget install --scope machine -e Valve.Steam EpicGames.EpicGamesLauncher GOG.Galaxy
@@ -221,6 +229,12 @@ wsl sudo apt install make automake autoconf libtool pkg-config patch diffutils
 
 ```bash
 sudo -E pacman -S zsh bc
+```
+
+## Install Python software
+
+```bash
+sudo -E pip install poetry
 ```
 
 ## Visual Studio
