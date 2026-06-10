@@ -114,7 +114,7 @@ Most software can now be installed using WinGet.
 # 📝 Method suggested here: https://stackoverflow.com/a/78235229/111461
 Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe
 Add-AppxPackage -Path https://cdn.winget.microsoft.com/cache/source.msix
-winget upgrade --all
+winget upgrade --all --accept-package-agreements
 
 # Uninstall some common Microsoft bloat
 # ⚠️ this should be done per-user
